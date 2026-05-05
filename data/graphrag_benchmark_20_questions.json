@@ -1,0 +1,715 @@
+{
+  "metadata": {
+    "dataset_name": "Internal Company Policy Corpus - GraphRAG Benchmark",
+    "version": "1.0",
+    "language": "vi",
+    "created_date": "2026-05-05",
+    "total_questions": 20,
+    "purpose": "Benchmark để so sánh Flat RAG và GraphRAG trên bộ dữ liệu chính sách nội bộ gồm HR, IT Helpdesk, Refund, SLA và Access Control.",
+    "recommended_scoring": {
+      "correct": 1,
+      "incorrect": 0,
+      "partial": 0.5,
+      "notes": "Chấm đúng nếu câu trả lời khớp với gold_answer hoặc chứa đầy đủ các ý trong expected_facts."
+    }
+  },
+  "sources": [
+    {
+      "source_id": "S1",
+      "file_name": "hr_leave_policy.txt",
+      "title": "Chính sách nghỉ phép và phúc lợi nhân sự",
+      "department": "HR",
+      "effective_date": "2026-01-01"
+    },
+    {
+      "source_id": "S2",
+      "file_name": "it_helpdesk_faq.txt",
+      "title": "IT Helpdesk FAQ",
+      "department": "IT",
+      "effective_date": "2026-01-20"
+    },
+    {
+      "source_id": "S3",
+      "file_name": "policy_refund_v4.txt",
+      "title": "Chính sách hoàn tiền - phiên bản 4",
+      "department": "CS",
+      "effective_date": "2026-02-01"
+    },
+    {
+      "source_id": "S4",
+      "file_name": "sla_p1_2026.txt",
+      "title": "SLA Ticket - Quy định xử lý sự cố",
+      "department": "IT",
+      "effective_date": "2026-01-15"
+    },
+    {
+      "source_id": "S5",
+      "file_name": "access_control_sop.txt",
+      "title": "Quy trình kiểm soát truy cập hệ thống",
+      "department": "IT Security",
+      "effective_date": "2026-01-01"
+    }
+  ],
+  "benchmark_questions": [
+    {
+      "id": "Q01",
+      "question": "Nhân viên có trên 5 năm kinh nghiệm được bao nhiêu ngày nghỉ phép năm và được chuyển tối đa bao nhiêu ngày phép chưa dùng sang năm sau?",
+      "question_type": "single_document_multi_fact",
+      "difficulty": "easy",
+      "source_files": [
+        "hr_leave_policy.txt"
+      ],
+      "expected_entities": [
+        "Annual Leave",
+        "nhân viên trên 5 năm kinh nghiệm",
+        "ngày phép chưa dùng"
+      ],
+      "expected_relations": [
+        "HAS_ANNUAL_LEAVE_DAYS",
+        "CAN_CARRY_OVER_MAX"
+      ],
+      "gold_answer": "Nhân viên trên 5 năm kinh nghiệm được 18 ngày nghỉ phép năm và được chuyển tối đa 5 ngày phép năm chưa dùng sang năm tiếp theo.",
+      "expected_facts": [
+        "Trên 5 năm kinh nghiệm: 18 ngày nghỉ phép năm.",
+        "Tối đa 5 ngày phép năm chưa dùng được chuyển sang năm tiếp theo."
+      ],
+      "expected_graph_path": [
+        "Annual Leave -> HAS_DAYS_FOR_EXPERIENCE -> Over 5 years: 18 days",
+        "Annual Leave -> CARRY_OVER_LIMIT -> 5 days"
+      ],
+      "flat_rag_challenge": "Thông tin nằm gần nhau trong cùng phần nên Flat RAG thường trả lời được."
+    },
+    {
+      "id": "Q02",
+      "question": "Nếu nhân viên nghỉ ốm trên 3 ngày liên tiếp thì cần làm gì và phải thông báo cho ai trước mấy giờ trong ngày nghỉ?",
+      "question_type": "single_document_multi_fact",
+      "difficulty": "easy",
+      "source_files": [
+        "hr_leave_policy.txt"
+      ],
+      "expected_entities": [
+        "Sick Leave",
+        "Line Manager",
+        "giấy tờ y tế",
+        "9:00 sáng"
+      ],
+      "expected_relations": [
+        "REQUIRES_NOTIFICATION_TO",
+        "REQUIRES_MEDICAL_DOCUMENT_IF"
+      ],
+      "gold_answer": "Nhân viên phải thông báo cho Line Manager trước 9:00 sáng ngày nghỉ; nếu nghỉ trên 3 ngày liên tiếp thì cần giấy tờ y tế từ bệnh viện.",
+      "expected_facts": [
+        "Thông báo Line Manager trước 9:00 sáng ngày nghỉ.",
+        "Nghỉ trên 3 ngày liên tiếp cần giấy tờ y tế từ bệnh viện."
+      ],
+      "expected_graph_path": [
+        "Sick Leave -> NOTIFY -> Line Manager before 9:00",
+        "Sick Leave -> IF_MORE_THAN_3_CONSECUTIVE_DAYS -> Medical document from hospital"
+      ],
+      "flat_rag_challenge": "Câu hỏi yêu cầu kết hợp hai điều kiện trong cùng chính sách."
+    },
+    {
+      "id": "Q03",
+      "question": "Nhân viên sau probation period có thể remote tối đa bao nhiêu ngày mỗi tuần, ai phê duyệt lịch remote, và các ngày onsite bắt buộc là ngày nào?",
+      "question_type": "single_document_multi_fact",
+      "difficulty": "easy",
+      "source_files": [
+        "hr_leave_policy.txt"
+      ],
+      "expected_entities": [
+        "Remote work",
+        "probation period",
+        "Team Lead",
+        "HR Portal",
+        "Thứ 3",
+        "Thứ 5"
+      ],
+      "expected_relations": [
+        "ALLOWED_AFTER",
+        "MAX_REMOTE_DAYS_PER_WEEK",
+        "APPROVED_BY",
+        "MANDATORY_ONSITE_DAYS"
+      ],
+      "gold_answer": "Sau probation period, nhân viên có thể làm remote tối đa 2 ngày/tuần. Lịch remote phải được Team Lead phê duyệt qua HR Portal. Ngày onsite bắt buộc là Thứ 3 và Thứ 5 theo lịch team.",
+      "expected_facts": [
+        "Sau probation period được remote tối đa 2 ngày/tuần.",
+        "Team Lead phê duyệt qua HR Portal.",
+        "Onsite bắt buộc Thứ 3 và Thứ 5."
+      ],
+      "expected_graph_path": [
+        "Employee after probation -> CAN_REMOTE -> 2 days/week",
+        "Remote Schedule -> APPROVED_BY -> Team Lead",
+        "Team Schedule -> MANDATORY_ONSITE -> Tuesday and Thursday"
+      ],
+      "flat_rag_challenge": "Thông tin nằm trong cùng section nhưng gồm nhiều thuộc tính."
+    },
+    {
+      "id": "Q04",
+      "question": "Khi làm remote và cần truy cập hệ thống nội bộ, nhân viên phải dùng kết nối gì, công ty dùng phần mềm VPN nào, và tải ở đâu?",
+      "question_type": "cross_document_multi_hop",
+      "difficulty": "medium",
+      "source_files": [
+        "hr_leave_policy.txt",
+        "it_helpdesk_faq.txt"
+      ],
+      "expected_entities": [
+        "Remote work",
+        "hệ thống nội bộ",
+        "VPN",
+        "Cisco AnyConnect",
+        "vpn.company.internal"
+      ],
+      "expected_relations": [
+        "REQUIRES",
+        "USES_SOFTWARE",
+        "DOWNLOAD_AT"
+      ],
+      "gold_answer": "Khi làm remote với hệ thống nội bộ, nhân viên bắt buộc phải kết nối VPN. Công ty dùng Cisco AnyConnect và có thể tải tại https://vpn.company.internal/download.",
+      "expected_facts": [
+        "Remote work với hệ thống nội bộ bắt buộc dùng VPN.",
+        "VPN của công ty là Cisco AnyConnect.",
+        "Link tải: https://vpn.company.internal/download."
+      ],
+      "expected_graph_path": [
+        "Remote work -> REQUIRES -> VPN for internal systems",
+        "VPN -> SOFTWARE -> Cisco AnyConnect",
+        "Cisco AnyConnect -> DOWNLOAD_URL -> https://vpn.company.internal/download"
+      ],
+      "flat_rag_challenge": "Cần nối thông tin giữa tài liệu HR và IT Helpdesk; Flat RAG có thể chỉ lấy một trong hai chunk."
+    },
+    {
+      "id": "Q05",
+      "question": "Nếu quên mật khẩu, nhân viên cần truy cập link nào hoặc liên hệ extension nào, và mật khẩu mới được gửi trong bao lâu?",
+      "question_type": "single_document_multi_fact",
+      "difficulty": "easy",
+      "source_files": [
+        "it_helpdesk_faq.txt"
+      ],
+      "expected_entities": [
+        "mật khẩu",
+        "SSO reset",
+        "Helpdesk",
+        "ext. 9000",
+        "email công ty"
+      ],
+      "expected_relations": [
+        "RESET_AT",
+        "CONTACT_EXTENSION",
+        "NEW_PASSWORD_SENT_WITHIN"
+      ],
+      "gold_answer": "Nhân viên truy cập https://sso.company.internal/reset hoặc liên hệ Helpdesk qua ext. 9000. Mật khẩu mới sẽ được gửi qua email công ty trong vòng 5 phút.",
+      "expected_facts": [
+        "Reset tại https://sso.company.internal/reset.",
+        "Có thể liên hệ Helpdesk qua ext. 9000.",
+        "Mật khẩu mới gửi qua email công ty trong vòng 5 phút."
+      ],
+      "expected_graph_path": [
+        "Forgot Password -> RESET_AT -> SSO reset URL",
+        "Forgot Password -> CONTACT -> Helpdesk ext. 9000",
+        "New Password -> SENT_WITHIN -> 5 minutes"
+      ],
+      "flat_rag_challenge": "Câu hỏi trực tiếp, phù hợp để kiểm tra baseline."
+    },
+    {
+      "id": "Q06",
+      "question": "Tài khoản bị khóa sau bao nhiêu lần đăng nhập sai liên tiếp và có những cách nào để mở khóa?",
+      "question_type": "single_document_multi_fact",
+      "difficulty": "easy",
+      "source_files": [
+        "it_helpdesk_faq.txt"
+      ],
+      "expected_entities": [
+        "account lock",
+        "5 lần đăng nhập sai",
+        "IT Helpdesk",
+        "SSO portal"
+      ],
+      "expected_relations": [
+        "LOCKED_AFTER",
+        "UNLOCK_BY"
+      ],
+      "gold_answer": "Tài khoản bị khóa sau 5 lần đăng nhập sai liên tiếp. Để mở khóa, nhân viên có thể liên hệ IT Helpdesk hoặc tự reset qua portal SSO.",
+      "expected_facts": [
+        "Khóa sau 5 lần đăng nhập sai liên tiếp.",
+        "Mở khóa bằng cách liên hệ IT Helpdesk hoặc reset qua portal SSO."
+      ],
+      "expected_graph_path": [
+        "Account -> LOCKED_AFTER -> 5 failed logins",
+        "Locked Account -> UNLOCK_BY -> IT Helpdesk",
+        "Locked Account -> UNLOCK_BY -> SSO portal reset"
+      ],
+      "flat_rag_challenge": "Truy vấn direct fact."
+    },
+    {
+      "id": "Q07",
+      "question": "Nếu VPN bị mất kết nối liên tục, nhân viên cần kiểm tra gì trước, sau đó tạo ticket mức nào và phải đính kèm gì?",
+      "question_type": "single_document_procedural",
+      "difficulty": "easy",
+      "source_files": [
+        "it_helpdesk_faq.txt"
+      ],
+      "expected_entities": [
+        "VPN",
+        "Internet connection",
+        "P3 ticket",
+        "VPN log file"
+      ],
+      "expected_relations": [
+        "CHECK_FIRST",
+        "CREATE_TICKET_PRIORITY",
+        "ATTACH"
+      ],
+      "gold_answer": "Nhân viên cần kiểm tra kết nối Internet trước. Nếu vẫn lỗi, tạo ticket P3 và đính kèm log file VPN.",
+      "expected_facts": [
+        "Kiểm tra Internet trước.",
+        "Nếu vẫn lỗi, tạo ticket P3.",
+        "Đính kèm log file VPN."
+      ],
+      "expected_graph_path": [
+        "VPN disconnects -> CHECK_FIRST -> Internet connection",
+        "VPN still fails -> CREATE_TICKET -> P3",
+        "P3 ticket -> ATTACH -> VPN log file"
+      ],
+      "flat_rag_challenge": "Câu hỏi theo quy trình ngắn."
+    },
+    {
+      "id": "Q08",
+      "question": "Mỗi tài khoản được kết nối VPN trên tối đa bao nhiêu thiết bị cùng lúc?",
+      "question_type": "single_document_fact",
+      "difficulty": "easy",
+      "source_files": [
+        "it_helpdesk_faq.txt"
+      ],
+      "expected_entities": [
+        "VPN",
+        "tài khoản",
+        "thiết bị"
+      ],
+      "expected_relations": [
+        "MAX_SIMULTANEOUS_DEVICES"
+      ],
+      "gold_answer": "Mỗi tài khoản được kết nối VPN trên tối đa 2 thiết bị cùng lúc.",
+      "expected_facts": [
+        "Giới hạn VPN là tối đa 2 thiết bị cùng lúc cho mỗi tài khoản."
+      ],
+      "expected_graph_path": [
+        "VPN account -> MAX_SIMULTANEOUS_DEVICES -> 2"
+      ],
+      "flat_rag_challenge": "Fact ngắn, dùng để đo độ chính xác câu hỏi đơn giản."
+    },
+    {
+      "id": "Q09",
+      "question": "Nếu laptop bị hỏng nghiêm trọng và được tạo ticket P2, theo SLA thì phản hồi ban đầu và thời gian khắc phục là bao lâu?",
+      "question_type": "cross_document_multi_hop",
+      "difficulty": "medium",
+      "source_files": [
+        "it_helpdesk_faq.txt",
+        "sla_p1_2026.txt"
+      ],
+      "expected_entities": [
+        "Laptop hỏng",
+        "P2",
+        "first response",
+        "resolution"
+      ],
+      "expected_relations": [
+        "REPORTED_AS",
+        "HAS_FIRST_RESPONSE_TIME",
+        "HAS_RESOLUTION_TIME"
+      ],
+      "gold_answer": "Laptop bị hỏng có thể tạo ticket P2 hoặc P3 tùy mức độ nghiêm trọng. Nếu là P2, SLA yêu cầu phản hồi ban đầu trong 2 giờ và xử lý/khắc phục trong 1 ngày làm việc.",
+      "expected_facts": [
+        "Laptop hỏng tạo ticket P2 hoặc P3 tùy mức độ nghiêm trọng.",
+        "P2 có phản hồi ban đầu trong 2 giờ.",
+        "P2 có thời gian xử lý và khắc phục 1 ngày làm việc."
+      ],
+      "expected_graph_path": [
+        "Broken laptop -> CAN_CREATE_TICKET -> P2",
+        "P2 -> FIRST_RESPONSE -> 2 hours",
+        "P2 -> RESOLUTION -> 1 working day"
+      ],
+      "flat_rag_challenge": "Cần kết nối FAQ phần cứng với tài liệu SLA; Flat RAG có thể không retrieve đủ hai văn bản."
+    },
+    {
+      "id": "Q10",
+      "question": "Nếu không nhận được email từ bên ngoài, nhân viên cần kiểm tra gì trước, tạo ticket mức nào, và cần cung cấp thông tin gì?",
+      "question_type": "single_document_procedural",
+      "difficulty": "easy",
+      "source_files": [
+        "it_helpdesk_faq.txt"
+      ],
+      "expected_entities": [
+        "email từ bên ngoài",
+        "Spam",
+        "P2 ticket",
+        "địa chỉ email gửi",
+        "thời gian gửi"
+      ],
+      "expected_relations": [
+        "CHECK_FIRST",
+        "CREATE_TICKET_PRIORITY",
+        "INCLUDE_INFORMATION"
+      ],
+      "gold_answer": "Nhân viên cần kiểm tra thư mục Spam trước. Nếu vẫn không có, tạo ticket P2 kèm địa chỉ email gửi và thời gian gửi.",
+      "expected_facts": [
+        "Kiểm tra Spam trước.",
+        "Nếu vẫn không có, tạo ticket P2.",
+        "Cần kèm địa chỉ email gửi và thời gian gửi."
+      ],
+      "expected_graph_path": [
+        "External email not received -> CHECK_FIRST -> Spam folder",
+        "Still missing -> CREATE_TICKET -> P2",
+        "P2 ticket -> INCLUDE -> sender email address and sent time"
+      ],
+      "flat_rag_challenge": "Truy vấn quy trình trực tiếp."
+    },
+    {
+      "id": "Q11",
+      "question": "Chính sách hoàn tiền phiên bản 4 áp dụng cho đơn hàng từ ngày nào, và đơn hàng đặt trước ngày đó áp dụng chính sách nào?",
+      "question_type": "single_document_multi_fact",
+      "difficulty": "easy",
+      "source_files": [
+        "policy_refund_v4.txt"
+      ],
+      "expected_entities": [
+        "Refund Policy v4",
+        "01/02/2026",
+        "Refund Policy v3"
+      ],
+      "expected_relations": [
+        "EFFECTIVE_FOR_ORDERS_FROM",
+        "PREVIOUS_ORDERS_USE"
+      ],
+      "gold_answer": "Chính sách hoàn tiền phiên bản 4 áp dụng cho các đơn hàng được đặt trên hệ thống nội bộ kể từ ngày 01/02/2026. Đơn hàng đặt trước ngày hiệu lực sẽ áp dụng chính sách hoàn tiền phiên bản 3.",
+      "expected_facts": [
+        "Refund v4 áp dụng từ 01/02/2026.",
+        "Đơn hàng trước ngày hiệu lực dùng refund policy v3."
+      ],
+      "expected_graph_path": [
+        "Refund Policy v4 -> APPLIES_FROM -> 2026-02-01",
+        "Orders before effective date -> USE_POLICY -> Refund Policy v3"
+      ],
+      "flat_rag_challenge": "Fact đơn giản trong cùng section."
+    },
+    {
+      "id": "Q12",
+      "question": "Một đơn hàng muốn được hoàn tiền phải thỏa mãn những điều kiện chính nào theo chính sách Refund v4?",
+      "question_type": "single_document_multi_fact",
+      "difficulty": "easy",
+      "source_files": [
+        "policy_refund_v4.txt"
+      ],
+      "expected_entities": [
+        "Refund Request",
+        "lỗi do nhà sản xuất",
+        "7 ngày làm việc",
+        "chưa sử dụng",
+        "chưa mở seal"
+      ],
+      "expected_relations": [
+        "ELIGIBLE_IF",
+        "SUBMITTED_WITHIN",
+        "ORDER_STATUS_REQUIRED"
+      ],
+      "gold_answer": "Đơn hàng được hoàn tiền nếu sản phẩm bị lỗi do nhà sản xuất, yêu cầu được gửi trong vòng 7 ngày làm việc kể từ thời điểm xác nhận đơn hàng, và đơn hàng chưa được sử dụng hoặc chưa bị mở seal.",
+      "expected_facts": [
+        "Sản phẩm lỗi do nhà sản xuất, không phải do người dùng.",
+        "Yêu cầu gửi trong vòng 7 ngày làm việc kể từ xác nhận đơn hàng.",
+        "Đơn hàng chưa sử dụng hoặc chưa mở seal."
+      ],
+      "expected_graph_path": [
+        "Refund Request -> ELIGIBLE_IF -> Manufacturer defect",
+        "Refund Request -> SUBMITTED_WITHIN -> 7 working days",
+        "Refund Request -> ORDER_STATUS -> Unused or unopened seal"
+      ],
+      "flat_rag_challenge": "Câu hỏi yêu cầu liệt kê nhiều điều kiện."
+    },
+    {
+      "id": "Q13",
+      "question": "Khách hàng có được hoàn tiền nếu sản phẩm là license key, đã kích hoạt tài khoản, hoặc đơn hàng dùng mã Flash Sale không?",
+      "question_type": "single_document_exception_reasoning",
+      "difficulty": "medium",
+      "source_files": [
+        "policy_refund_v4.txt"
+      ],
+      "expected_entities": [
+        "license key",
+        "subscription",
+        "Flash Sale",
+        "activated product",
+        "refund exception"
+      ],
+      "expected_relations": [
+        "NOT_REFUNDABLE_IF"
+      ],
+      "gold_answer": "Không. Các trường hợp không được hoàn tiền gồm sản phẩm kỹ thuật số như license key hoặc subscription, đơn hàng áp dụng mã giảm giá đặc biệt Flash Sale, và sản phẩm đã được kích hoạt hoặc đăng ký tài khoản.",
+      "expected_facts": [
+        "License key/subscription không được hoàn tiền.",
+        "Đơn hàng dùng Flash Sale không được hoàn tiền.",
+        "Sản phẩm đã kích hoạt hoặc đăng ký tài khoản không được hoàn tiền."
+      ],
+      "expected_graph_path": [
+        "Refund Request -> NOT_ELIGIBLE_IF -> Digital goods/license key/subscription",
+        "Refund Request -> NOT_ELIGIBLE_IF -> Flash Sale promotion",
+        "Refund Request -> NOT_ELIGIBLE_IF -> Activated or account-registered product"
+      ],
+      "flat_rag_challenge": "Yêu cầu xử lý ngoại lệ; model cần trả lời phủ định đúng."
+    },
+    {
+      "id": "Q14",
+      "question": "Quy trình xử lý yêu cầu hoàn tiền diễn ra như thế nào từ lúc khách hàng tạo ticket đến khi Finance thông báo kết quả?",
+      "question_type": "single_document_procedural",
+      "difficulty": "medium",
+      "source_files": [
+        "policy_refund_v4.txt"
+      ],
+      "expected_entities": [
+        "Refund Request",
+        "CS Agent",
+        "Finance Team",
+        "ticket nội bộ"
+      ],
+      "expected_relations": [
+        "SUBMIT_TO",
+        "REVIEWED_BY",
+        "TRANSFERRED_TO",
+        "PROCESSED_WITHIN"
+      ],
+      "gold_answer": "Khách hàng gửi yêu cầu qua hệ thống ticket nội bộ với category 'Refund Request'. CS Agent xem xét trong vòng 1 ngày làm việc và xác nhận điều kiện. Nếu đủ điều kiện, yêu cầu được chuyển sang Finance Team. Finance Team xử lý trong 3-5 ngày làm việc và thông báo kết quả cho khách hàng.",
+      "expected_facts": [
+        "Khách hàng tạo ticket category Refund Request.",
+        "CS Agent xem xét trong 1 ngày làm việc.",
+        "Nếu đủ điều kiện, chuyển sang Finance Team.",
+        "Finance xử lý trong 3-5 ngày làm việc và thông báo kết quả."
+      ],
+      "expected_graph_path": [
+        "Customer -> SUBMITS -> Refund Request ticket",
+        "Refund Request -> REVIEWED_BY -> CS Agent within 1 working day",
+        "Eligible Request -> TRANSFERRED_TO -> Finance Team",
+        "Finance Team -> PROCESSES_WITHIN -> 3-5 working days"
+      ],
+      "flat_rag_challenge": "Câu hỏi procedural nhiều bước."
+    },
+    {
+      "id": "Q15",
+      "question": "Nếu yêu cầu hoàn tiền đủ điều kiện, khách hàng luôn có thể nhận tiền qua phương thức nào, và nếu chọn store credit thì giá trị là bao nhiêu phần trăm so với số tiền hoàn?",
+      "question_type": "single_document_multi_fact",
+      "difficulty": "easy",
+      "source_files": [
+        "policy_refund_v4.txt"
+      ],
+      "expected_entities": [
+        "eligible refund",
+        "original payment method",
+        "store credit",
+        "110%"
+      ],
+      "expected_relations": [
+        "REFUNDED_VIA",
+        "ALTERNATIVE_OPTION_VALUE"
+      ],
+      "gold_answer": "Yêu cầu đủ điều kiện được hoàn tiền qua phương thức thanh toán gốc trong 100% trường hợp. Khách hàng có thể chọn store credit thay thế với giá trị 110% so với số tiền hoàn.",
+      "expected_facts": [
+        "Hoàn qua phương thức thanh toán gốc áp dụng trong 100% trường hợp đủ điều kiện.",
+        "Store credit có giá trị 110% so với số tiền hoàn."
+      ],
+      "expected_graph_path": [
+        "Eligible Refund -> REFUNDED_VIA -> Original payment method",
+        "Eligible Refund -> ALTERNATIVE -> Store credit 110%"
+      ],
+      "flat_rag_challenge": "Câu hỏi trực tiếp, nhưng cần giữ đúng con số 100% và 110%."
+    },
+    {
+      "id": "Q16",
+      "question": "Sự cố P1 được định nghĩa như thế nào và ví dụ nào được đưa ra trong tài liệu SLA?",
+      "question_type": "single_document_fact",
+      "difficulty": "easy",
+      "source_files": [
+        "sla_p1_2026.txt"
+      ],
+      "expected_entities": [
+        "P1",
+        "production system",
+        "Database",
+        "API gateway",
+        "login"
+      ],
+      "expected_relations": [
+        "DEFINED_AS",
+        "HAS_EXAMPLE"
+      ],
+      "gold_answer": "P1 là sự cố khẩn cấp ảnh hưởng toàn bộ hệ thống production và không có workaround. Ví dụ gồm database sập, API gateway down, hoặc toàn bộ người dùng không thể đăng nhập.",
+      "expected_facts": [
+        "P1 ảnh hưởng toàn bộ hệ thống production.",
+        "Không có workaround.",
+        "Ví dụ: database sập, API gateway down, toàn bộ người dùng không thể đăng nhập."
+      ],
+      "expected_graph_path": [
+        "P1 -> DEFINITION -> Whole production system affected with no workaround",
+        "P1 -> EXAMPLE -> Database down",
+        "P1 -> EXAMPLE -> API gateway down",
+        "P1 -> EXAMPLE -> All users cannot log in"
+      ],
+      "flat_rag_challenge": "Truy vấn định nghĩa trực tiếp."
+    },
+    {
+      "id": "Q17",
+      "question": "Với ticket P1, SLA yêu cầu phản hồi ban đầu, thời gian khắc phục, escalation và cập nhật stakeholder như thế nào?",
+      "question_type": "single_document_multi_fact",
+      "difficulty": "medium",
+      "source_files": [
+        "sla_p1_2026.txt"
+      ],
+      "expected_entities": [
+        "P1",
+        "first response",
+        "resolution",
+        "Senior Engineer",
+        "stakeholder update"
+      ],
+      "expected_relations": [
+        "HAS_FIRST_RESPONSE_TIME",
+        "HAS_RESOLUTION_TIME",
+        "ESCALATES_TO",
+        "UPDATE_FREQUENCY"
+      ],
+      "gold_answer": "Ticket P1 cần phản hồi ban đầu trong 15 phút, khắc phục trong 4 giờ, tự động escalate lên Senior Engineer nếu không có phản hồi trong 10 phút, và stakeholder được thông báo ngay khi nhận ticket rồi cập nhật mỗi 30 phút cho đến khi resolve.",
+      "expected_facts": [
+        "P1 first response: 15 phút.",
+        "P1 resolution: 4 giờ.",
+        "Escalate lên Senior Engineer nếu không có phản hồi trong 10 phút.",
+        "Thông báo stakeholder ngay khi nhận ticket và update mỗi 30 phút cho đến khi resolve."
+      ],
+      "expected_graph_path": [
+        "P1 Ticket -> FIRST_RESPONSE -> 15 minutes",
+        "P1 Ticket -> RESOLUTION -> 4 hours",
+        "P1 Ticket -> ESCALATE_IF_NO_RESPONSE -> 10 minutes",
+        "P1 Ticket -> ESCALATES_TO -> Senior Engineer",
+        "P1 Ticket -> STAKEHOLDER_UPDATE -> every 30 minutes"
+      ],
+      "flat_rag_challenge": "Cần gom nhiều thuộc tính SLA trong một câu trả lời."
+    },
+    {
+      "id": "Q18",
+      "question": "Trong quy trình xử lý P1, on-call engineer cần xác nhận severity trong bao lâu, thông báo qua những kênh nào, Lead Engineer phân công trong bao lâu, và incident report phải viết trong bao lâu sau khi khắc phục?",
+      "question_type": "single_document_procedural",
+      "difficulty": "medium",
+      "source_files": [
+        "sla_p1_2026.txt"
+      ],
+      "expected_entities": [
+        "P1 process",
+        "on-call engineer",
+        "#incident-p1",
+        "incident@company.internal",
+        "Lead Engineer",
+        "incident report"
+      ],
+      "expected_relations": [
+        "CONFIRMS_WITHIN",
+        "NOTIFIES_CHANNEL",
+        "ASSIGNS_WITHIN",
+        "REPORT_WITHIN"
+      ],
+      "gold_answer": "On-call engineer xác nhận severity trong 5 phút. Sau đó thông báo ngay tới Slack #incident-p1 và email incident@company.internal. Lead Engineer phân công engineer xử lý trong 10 phút. Sau khi khắc phục, incident report phải được viết trong vòng 24 giờ.",
+      "expected_facts": [
+        "On-call engineer xác nhận severity trong 5 phút.",
+        "Thông báo Slack #incident-p1 và email incident@company.internal.",
+        "Lead Engineer phân công trong 10 phút.",
+        "Incident report trong vòng 24 giờ sau khi khắc phục."
+      ],
+      "expected_graph_path": [
+        "P1 Process -> CONFIRM_SEVERITY_WITHIN -> 5 minutes",
+        "P1 Process -> NOTIFY -> Slack #incident-p1",
+        "P1 Process -> NOTIFY -> incident@company.internal",
+        "Lead Engineer -> ASSIGN_WITHIN -> 10 minutes",
+        "Resolution -> WRITE_INCIDENT_REPORT_WITHIN -> 24 hours"
+      ],
+      "flat_rag_challenge": "Thông tin trải qua nhiều bước trong cùng quy trình."
+    },
+    {
+      "id": "Q19",
+      "question": "Level 4 Admin Access áp dụng cho những vai trò nào, cần ai phê duyệt, xử lý trong bao lâu, và có yêu cầu bổ sung gì?",
+      "question_type": "single_document_multi_fact",
+      "difficulty": "medium",
+      "source_files": [
+        "access_control_sop.txt"
+      ],
+      "expected_entities": [
+        "Level 4",
+        "Admin Access",
+        "DevOps",
+        "SRE",
+        "IT Admin",
+        "IT Manager",
+        "CISO",
+        "security policy training"
+      ],
+      "expected_relations": [
+        "APPLIES_TO",
+        "APPROVED_BY",
+        "PROCESSING_TIME",
+        "REQUIRES_TRAINING"
+      ],
+      "gold_answer": "Level 4 Admin Access áp dụng cho DevOps, SRE và IT Admin. Quyền này cần IT Manager và CISO phê duyệt, thời gian xử lý là 5 ngày làm việc, và yêu cầu training bắt buộc về security policy.",
+      "expected_facts": [
+        "Level 4 áp dụng cho DevOps, SRE, IT Admin.",
+        "Phê duyệt bởi IT Manager + CISO.",
+        "Thời gian xử lý 5 ngày làm việc.",
+        "Yêu cầu training bắt buộc về security policy."
+      ],
+      "expected_graph_path": [
+        "Level 4 Admin Access -> APPLIES_TO -> DevOps/SRE/IT Admin",
+        "Level 4 Admin Access -> APPROVED_BY -> IT Manager",
+        "Level 4 Admin Access -> APPROVED_BY -> CISO",
+        "Level 4 Admin Access -> PROCESSING_TIME -> 5 working days",
+        "Level 4 Admin Access -> REQUIRES -> Security policy training"
+      ],
+      "flat_rag_challenge": "Câu hỏi cần nhiều thuộc tính của một node quyền truy cập."
+    },
+    {
+      "id": "Q20",
+      "question": "Trong sự cố P1 cần cấp quyền tạm thời để fix incident, ai có thể cấp quyền, cần ai phê duyệt bằng lời, quyền tối đa bao lâu, sau đó phải làm gì, và thông tin cần được ghi log ở đâu?",
+      "question_type": "cross_document_multi_hop",
+      "difficulty": "hard",
+      "source_files": [
+        "access_control_sop.txt",
+        "sla_p1_2026.txt"
+      ],
+      "expected_entities": [
+        "P1 incident",
+        "temporary access",
+        "On-call IT Admin",
+        "Tech Lead",
+        "24 giờ",
+        "Security Audit"
+      ],
+      "expected_relations": [
+        "EMERGENCY_ESCALATION_FOR",
+        "TEMPORARY_ACCESS_GRANTED_BY",
+        "VERBALLY_APPROVED_BY",
+        "MAX_DURATION",
+        "REQUIRES_OFFICIAL_TICKET_AFTER",
+        "LOGGED_TO"
+      ],
+      "gold_answer": "Trong sự cố P1 cần cấp quyền tạm thời để fix incident, On-call IT Admin có thể cấp quyền tạm thời tối đa 24 giờ sau khi được Tech Lead phê duyệt bằng lời. Sau 24 giờ phải có ticket chính thức hoặc quyền bị thu hồi tự động, và mọi quyền tạm thời phải được ghi log vào hệ thống Security Audit.",
+      "expected_facts": [
+        "Escalation áp dụng cho trường hợp khẩn cấp trong sự cố P1 cần cấp quyền tạm thời để fix incident.",
+        "On-call IT Admin có thể cấp quyền tạm thời.",
+        "Cần Tech Lead phê duyệt bằng lời.",
+        "Quyền tạm thời tối đa 24 giờ.",
+        "Sau 24 giờ phải có ticket chính thức hoặc quyền bị thu hồi tự động.",
+        "Mọi quyền tạm thời phải ghi log vào Security Audit."
+      ],
+      "expected_graph_path": [
+        "P1 Incident -> MAY_REQUIRE -> Temporary access to fix incident",
+        "Temporary access -> GRANTED_BY -> On-call IT Admin",
+        "Temporary access -> APPROVED_BY_VERBALLY -> Tech Lead",
+        "Temporary access -> MAX_DURATION -> 24 hours",
+        "Temporary access after 24 hours -> REQUIRES -> Official ticket",
+        "Temporary access -> LOGGED_TO -> Security Audit"
+      ],
+      "flat_rag_challenge": "Đây là câu multi-hop/cross-document rõ nhất: cần hiểu P1 từ SLA và quy trình quyền tạm thời từ Access Control SOP."
+    }
+  ]
+}

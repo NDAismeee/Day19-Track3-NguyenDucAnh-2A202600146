@@ -1,0 +1,14 @@
+{
+  "model": "gpt-4o-mini",
+  "input_dir": "D:\\VinUni\\Track3\\Day19\\Day19-Track3-NguyenDucAnh-2A202600146\\data\\docs",
+  "output": "D:\\VinUni\\Track3\\Day19\\Day19-Track3-NguyenDucAnh-2A202600146\\artifacts\\step1_triples.jsonl",
+  "files": 5,
+  "chunks": 10,
+  "triples": 143,
+  "elapsed_s": 58.98555636405945,
+  "usage": {
+    "prompt_tokens": 4804,
+    "completion_tokens": 2745,
+    "total_tokens": 7549
+  }
+}

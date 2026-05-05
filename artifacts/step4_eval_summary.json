@@ -1,0 +1,23 @@
+{
+  "elapsed_s_total": 149.810231924057,
+  "graph_edge_source_files": [
+    "access_control_sop.txt",
+    "hr_leave_policy.txt",
+    "it_helpdesk_faq.txt",
+    "policy_refund_v4.txt",
+    "sla_p1_2026.txt"
+  ],
+  "benchmark_expected_source_files": [
+    "access_control_sop.txt",
+    "hr_leave_policy.txt",
+    "it_helpdesk_faq.txt",
+    "policy_refund_v4.txt",
+    "sla_p1_2026.txt"
+  ],
+  "missing_benchmark_docs_in_graph_edges": [],
+  "n": 20,
+  "flat_halluc": 0,
+  "graph_halluc": 14,
+  "both_ok": 4,
+  "flat_hall_graph_ok": 0
+}
